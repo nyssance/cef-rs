@@ -78,7 +78,20 @@ fn main() -> anyhow::Result<()> {
 
     let out_dir = PathBuf::from(env::var("OUT_DIR")?);
 
-    let cef_dir = if env::var("FLATPAK").is_ok() {
+    println!("cargo::rerun-if-env-changed=CEF_SURFACE_SDK");
+    let cef_dir = if cfg!(feature = "surface-embed") {
+        let path = PathBuf::from(
+            env::var("CEF_SURFACE_SDK")
+                .expect("surface-embed requires an explicit CEF_SURFACE_SDK"),
+        );
+        let header = fs::read_to_string(path.join("include/capi/cef_browser_capi.h"))?;
+        anyhow::ensure!(
+            header.contains("create_surface_guest_sync")
+                && header.contains("get_surface_embed_token"),
+            "CEF_SURFACE_SDK does not contain the SurfaceEmbed API"
+        );
+        path
+    } else if env::var("FLATPAK").is_ok() {
         let cef_path = String::from("/usr/lib");
         println!("Using CEF path from FLATPAK: {cef_path}");
         let cef_path = PathBuf::from(cef_path);
@@ -135,7 +148,11 @@ fn main() -> anyhow::Result<()> {
     // the macOS loader in `libcef_dll_dylib.cc` also resolves experimental
     // entry points, and loading any libcef but this exact build fails on the
     // first one missing.
-    let api_version = cef_api_version_last(&cef_dir)?;
+    let api_version = if cfg!(feature = "surface-embed") {
+        999999
+    } else {
+        cef_api_version_last(&cef_dir)?
+    };
     println!("cargo::metadata=CEF_API_VERSION={api_version}");
 
     let mut cef_dll_wrapper = cmake::Config::new(&cef_dir);

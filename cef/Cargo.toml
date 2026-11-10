@@ -14,6 +14,7 @@ repository.workspace = true
 name = "bundle-cef-app"
 
 [features]
+surface-embed = ["cef-dll-sys/surface-embed"]
 default = ["sandbox", "build-util", "resources"]
 dox = ["cef-dll-sys/dox"]
 sandbox = ["cef-dll-sys/sandbox"]
