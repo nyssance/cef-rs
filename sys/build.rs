@@ -79,7 +79,11 @@ fn main() -> anyhow::Result<()> {
     let out_dir = PathBuf::from(env::var("OUT_DIR")?);
 
     println!("cargo::rerun-if-env-changed=CEF_SURFACE_SDK");
-    let cef_dir = if cfg!(feature = "surface-embed") {
+    // The Tauri bundler builds its helper in a separate workspace without
+    // forwarding surface-embed. An explicit SDK must select the same wrapper
+    // and experimental API for both the app and its helper.
+    let surface_embed = cfg!(feature = "surface-embed") || env::var_os("CEF_SURFACE_SDK").is_some();
+    let cef_dir = if surface_embed {
         let path = PathBuf::from(
             env::var("CEF_SURFACE_SDK")
                 .expect("surface-embed requires an explicit CEF_SURFACE_SDK"),
@@ -148,7 +152,7 @@ fn main() -> anyhow::Result<()> {
     // the macOS loader in `libcef_dll_dylib.cc` also resolves experimental
     // entry points, and loading any libcef but this exact build fails on the
     // first one missing.
-    let api_version = if cfg!(feature = "surface-embed") {
+    let api_version = if surface_embed {
         999999
     } else {
         cef_api_version_last(&cef_dir)?
