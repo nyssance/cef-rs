@@ -1,3 +1,7 @@
+/// Where the CEF builds with the SurfaceEmbed API are published, a release per version.
+#[cfg(not(feature = "dox"))]
+const SURFACE_EMBED_BUILDS: &str = "https://github.com/nyssance/ny-cef/releases/download";
+
 #[cfg(not(feature = "dox"))]
 fn main() -> anyhow::Result<()> {
     use download_cef::OsAndArch;
@@ -14,6 +18,7 @@ fn main() -> anyhow::Result<()> {
     println!("cargo::rerun-if-env-changed=FLATPAK");
     println!("cargo::rerun-if-env-changed=NIX_CEF_BINARY");
     println!("cargo::rerun-if-env-changed=CEF_PATH");
+    println!("cargo::rerun-if-env-changed=CEF_DOWNLOAD_URL");
     let package_version = env::var("CARGO_PKG_VERSION")?;
     let cef_version = download_cef::default_version(&package_version);
 
@@ -31,7 +36,14 @@ fn main() -> anyhow::Result<()> {
             } else {
                 use download_cef::CefIndex;
 
-                let download_url = download_cef::default_download_url();
+                // The SurfaceEmbed build is no stock CEF: it is published with these
+                // bindings, one release per version, and nothing else will do.
+                let download_url = if cfg!(feature = "surface-embed") {
+                    env::var("CEF_DOWNLOAD_URL")
+                        .unwrap_or_else(|_| format!("{SURFACE_EMBED_BUILDS}/v{cef_version}"))
+                } else {
+                    download_cef::default_download_url()
+                };
                 let index = CefIndex::download_from(&download_url)?;
                 let platform = index.platform(&target)?;
                 let version = platform.version(&cef_version)?;
@@ -83,18 +95,9 @@ fn main() -> anyhow::Result<()> {
     // forwarding surface-embed. An explicit SDK must select the same wrapper
     // and experimental API for both the app and its helper.
     let surface_embed = cfg!(feature = "surface-embed") || env::var_os("CEF_SURFACE_SDK").is_some();
-    let cef_dir = if surface_embed {
-        let path = PathBuf::from(
-            env::var("CEF_SURFACE_SDK")
-                .expect("surface-embed requires an explicit CEF_SURFACE_SDK"),
-        );
-        let header = fs::read_to_string(path.join("include/capi/cef_browser_capi.h"))?;
-        anyhow::ensure!(
-            header.contains("create_surface_guest_sync")
-                && header.contains("get_surface_embed_token"),
-            "CEF_SURFACE_SDK does not contain the SurfaceEmbed API"
-        );
-        path
+    // A developer's own build of the SDK, named explicitly, comes before any download.
+    let cef_dir = if let Some(sdk) = env::var_os("CEF_SURFACE_SDK") {
+        PathBuf::from(sdk)
     } else if env::var("FLATPAK").is_ok() {
         let cef_path = String::from("/usr/lib");
         println!("Using CEF path from FLATPAK: {cef_path}");
@@ -126,6 +129,15 @@ fn main() -> anyhow::Result<()> {
     } else {
         resolve_cef_dir(&out_dir)?
     };
+    if surface_embed {
+        let header = fs::read_to_string(cef_dir.join("include/capi/cef_browser_capi.h"))?;
+        anyhow::ensure!(
+            header.contains("create_surface_guest_sync")
+                && header.contains("get_surface_embed_token"),
+            "{} does not contain the SurfaceEmbed API",
+            cef_dir.display()
+        );
+    }
 
     // TODO: far from ideal, but there's no other way to get the target dir, see <https://github.com/rust-lang/cargo/issues/9661>
     let target_dir = out_dir

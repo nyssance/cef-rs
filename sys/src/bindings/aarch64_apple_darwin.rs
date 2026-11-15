@@ -37,11 +37,10 @@ pub const CEF_API_VERSION_LAST: i32 = 15800;
 pub const CEF_API_VERSION_EXPERIMENTAL: i32 = 999999;
 pub const CEF_API_VERSION_NEXT: i32 = 999998;
 pub const CEF_API_VERSION: i32 = 999999;
-pub const CEF_VERSION: &[u8; 61] =
-    b"158.0.20-surface-embed-158.58+g3eadb0a+chromium-158.0.8127.0\0";
+pub const CEF_VERSION: &[u8; 40] = b"158.0.25+g3ac7d76+chromium-158.0.8127.0\0";
 pub const CEF_VERSION_MAJOR: i32 = 158;
 pub const CEF_VERSION_MINOR: i32 = 0;
-pub const CEF_VERSION_PATCH: i32 = 20;
+pub const CEF_VERSION_PATCH: i32 = 25;
 pub const CHROME_VERSION_MAJOR: i32 = 158;
 pub const CHROME_VERSION_MINOR: i32 = 0;
 pub const CHROME_VERSION_BUILD: i32 = 8127;
