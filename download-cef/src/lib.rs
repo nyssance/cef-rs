@@ -104,7 +104,9 @@ pub fn check_archive_json(version: &str, location: &str) -> Result<()> {
 
     static PATTERN: OnceLock<core::result::Result<Regex, regex::Error>> = OnceLock::new();
     let pattern = PATTERN
-        .get_or_init(|| Regex::new(r"^cef_binary_([^+]+)(:?\+.+)?$"))
+        .get_or_init(|| {
+            Regex::new(r"^(?:cef_binary_|ny-cef-)([0-9]+\.[0-9]+\.[0-9]+)(?:[+_-].*)?$")
+        })
         .as_ref()
         .map_err(Clone::clone)?;
     let archive_json: CefFile = serde_json::from_reader(File::open(archive_json_path(location))?)?;
