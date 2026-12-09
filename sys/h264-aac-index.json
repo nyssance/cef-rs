@@ -1,0 +1,50 @@
+{
+  "macosarm64": {
+    "versions": [
+      {
+        "channel": "stable",
+        "cef_version": "158.0.25+g3ac7d76+chromium-158.0.8127.0",
+        "files": [
+          {
+            "type": "minimal",
+            "name": "ny-cef-158.0.25-h264-aac-macos-arm64.tar.bz2",
+            "sha1": "1d7da91bcb17cbe6111d72e4fbba4881f5f20b5e"
+          }
+        ]
+      }
+    ]
+  },
+  "macosx64": {
+    "versions": []
+  },
+  "windows64": {
+    "versions": [
+      {
+        "channel": "stable",
+        "cef_version": "158.0.25+g3ac7d76+chromium-158.0.8127.0",
+        "files": [
+          {
+            "type": "minimal",
+            "name": "ny-cef-158.0.25-h264-aac-windows-x64.tar.bz2",
+            "sha1": "b86ba2d2d567b4b4a0ec910e0f0fdb6188fafc08"
+          }
+        ]
+      }
+    ]
+  },
+  "windowsarm64": {
+    "versions": []
+  },
+  "windows32": {
+    "versions": []
+  },
+  "linux64": {
+    "versions": []
+  },
+  "linuxarm64": {
+    "versions": []
+  },
+  "linuxarm": {
+    "versions": []
+  }
+}

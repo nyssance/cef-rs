@@ -3,6 +3,9 @@
 const SURFACE_EMBED_BUILDS: &str = "https://github.com/nyssance/ny-cef/releases/download";
 
 #[cfg(not(feature = "dox"))]
+mod runtime_output;
+
+#[cfg(not(feature = "dox"))]
 fn main() -> anyhow::Result<()> {
     use download_cef::OsAndArch;
     use std::{
@@ -44,7 +47,7 @@ fn main() -> anyhow::Result<()> {
                 } else {
                     download_cef::default_download_url()
                 };
-                let index = CefIndex::download_from(&download_url)?;
+                let index: CefIndex = serde_json::from_str(include_str!("h264-aac-index.json"))?;
                 let platform = index.platform(&target)?;
                 let version = platform.version(&cef_version)?;
 
@@ -139,14 +142,7 @@ fn main() -> anyhow::Result<()> {
         );
     }
 
-    // TODO: far from ideal, but there's no other way to get the target dir, see <https://github.com/rust-lang/cargo/issues/9661>
-    let target_dir = out_dir
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap();
+    let target_dir = runtime_output::profile_dir(&out_dir)?;
 
     let cef_dir_str = cef_dir.to_string_lossy().into_owned();
 
@@ -199,14 +195,14 @@ fn main() -> anyhow::Result<()> {
         "linux" => {
             // On Windows and Linux the cef files usually have to be next to the main binary.
             // On macOS it's more complicated so we'll leave it to tools like tauri-cli for now.
-            copy_cef_runtime_files(&cef_dir, target_dir)?;
+            copy_cef_runtime_files(&cef_dir, &target_dir)?;
 
             println!("cargo::rustc-link-lib=dylib=cef");
         }
         "windows" => {
             // On Windows and Linux the cef files usually have to be next to the main binary.
             // On macOS it's more complicated so we'll leave it to tools like tauri-cli for now.
-            copy_cef_runtime_files(&cef_dir, target_dir)?;
+            copy_cef_runtime_files(&cef_dir, &target_dir)?;
 
             // Windows SDK import libraries used by the wrapper. These used to be merged into
             // libcef_dll_wrapper.lib through CMAKE_STATIC_LINKER_FLAGS, but llvm-lib (used when
