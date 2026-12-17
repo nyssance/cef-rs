@@ -3,12 +3,12 @@
     "versions": [
       {
         "channel": "stable",
-        "cef_version": "160.0.1+g5f204dc+chromium-160.0.8195.19",
+        "cef_version": "160.0.2+g23c6147+chromium-160.0.8195.19",
         "files": [
           {
             "type": "minimal",
-            "name": "ny-cef-160.0.1-h264-aac-macos-arm64.tar.bz2",
-            "sha1": "cf57eb2d64f057557a9b8f853c4c4e15fa8c75c5"
+            "name": "ny-cef-160.0.2-h264-aac-macos-arm64.tar.bz2",
+            "sha1": "8e53ec99876293ae7aaadcf9c808ceba38bc8254"
           }
         ]
       }
@@ -21,12 +21,12 @@
     "versions": [
       {
         "channel": "stable",
-        "cef_version": "160.0.1+g5f204dc+chromium-160.0.8195.19",
+        "cef_version": "160.0.2+g5372a48+chromium-160.0.8195.19",
         "files": [
           {
             "type": "minimal",
-            "name": "ny-cef-160.0.1-h264-aac-windows-x64.tar.bz2",
-            "sha1": "0cd268bf20c0619d5010f014f26cfde10115605a"
+            "name": "ny-cef-160.0.2-h264-aac-windows-x64.tar.bz2",
+            "sha1": "ef1466d8dba0822670987e7e1df54a368b0277d5"
           }
         ]
       }
